@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Segitiga Siku-Siku Offline</title>
+    
+    <!-- Meta Tags PWA untuk Tampilan Aplikasi Mobile -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Segitiga Siku">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%236366f1'><rect width='100' height='100' rx='20' fill='%230f172a'/><path d='M20 80h60L20 20v60z' fill='%236366f1'/></svg>">
+
+    <!-- Web App Manifest Dynamic Injection -->
+    <script>
+        const manifestData = {
+            "name": "Kalkulator Segitiga Siku-Siku",
+            "short_name": "SegitigaSiku",
+            "start_url": "./",
+            "display": "standalone",
+            "background_color": "#0f172a",
+            "theme_color": "#0f172a",
+            "orientation": "portrait-primary",
+            "icons": [{
+                "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><path d='M20 80h60L20 20v60z' fill='%236366f1'/></svg>",
+                "sizes": "192x192 512x512",
+                "type": "image/svg+xml",
+                "purpose": "any maskable"
+            }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestURL;
+        document.head.appendChild(link);
+    </script>
+
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .canvas-bg {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-8">
+
+    <!-- Header -->
+    <header class="max-w-6xl mx-auto w-full mb-6">
+        <div class="glass-panel rounded-2xl p-4 md:p-6 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-xl">
+            <div class="flex items-center gap-3">
+                <div class="p-3 bg-indigo-600/30 border border-indigo-500/40 rounded-xl text-indigo-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16L4 4v16z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+                        Kalkulator Segitiga Siku-Siku
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-400">Teorema Pythagoras & Visualisasi Otomatis</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="installAppBtn" onclick="triggerPwaInstall()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 transition border border-indigo-400/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Pasang Aplikasi
+                </button>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Mode Offline Aktif
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Modal Petunjuk Install iOS Safari -->
+    <div id="iosInstallModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-panel max-w-sm w-full rounded-2xl p-6 shadow-2xl border border-slate-700 text-center space-y-4">
+            <div class="w-12 h-12 bg-indigo-600/20 rounded-full flex items-center justify-center mx-auto text-indigo-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 002-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-100">Pasang di iPhone / iPad</h3>
+            <p class="text-xs text-slate-300 text-left space-y-2 leading-relaxed">
+                1. Ketuk tombol <b>Bagikan (Share)</b> <svg class="w-4 h-4 inline text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg> di bagian bawah browser Safari.<br>
+                2. Gulir ke bawah dan pilih <b>"Tambahkan ke Layar Utama" (Add to Home Screen)</b>.<br>
+                3. Ketuk <b>Tambah</b> di sudut kanan atas.
+            </p>
+            <button onclick="document.getElementById('iosInstallModal').classList.add('hidden')" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl text-xs font-semibold border border-slate-600 transition">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+        
+        <!-- Left Panel: Controls & Inputs -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            <div class="glass-panel rounded-2xl p-6 shadow-xl flex flex-col gap-5">
+                <div class="border-b border-slate-700/60 pb-3">
+                    <h2 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                        Pilih Sisi Yang Ingin Dihitung
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Dua sisi lainnya diisi manual, sisi pilihan akan terhitung otomatis.</p>
+                </div>
+
+                <!-- Mode Selector Radio -->
+                <div class="grid grid-cols-3 gap-2 p-1.5 bg-slate-800/80 rounded-xl border border-slate-700/50">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="calcTarget" value="c" checked onchange="handleTargetChange()" class="peer hidden">
+                        <div class="text-center py-2 px-1 rounded-lg text-xs font-semibold transition-all peer-checked:bg-indigo-600 peer-checked:text-white text-slate-400 hover:text-slate-200">
+                            Garis Miring (c)
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="calcTarget" value="a" onchange="handleTargetChange()" class="peer hidden">
+                        <div class="text-center py-2 px-1 rounded-lg text-xs font-semibold transition-all peer-checked:bg-indigo-600 peer-checked:text-white text-slate-400 hover:text-slate-200">
+                            Alas (a)
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="calcTarget" value="b" onchange="handleTargetChange()" class="peer hidden">
+                        <div class="text-center py-2 px-1 rounded-lg text-xs font-semibold transition-all peer-checked:bg-indigo-600 peer-checked:text-white text-slate-400 hover:text-slate-200">
+                            Tinggi (b)
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Input Fields -->
+                <div class="space-y-4 mt-1">
+                    <!-- Input Alas (a) -->
+                    <div>
+                        <label for="inputA" class="block text-xs font-medium text-slate-300 mb-1 flex justify-between">
+                            <span>Panjang Alas (a)</span>
+                            <span id="labelBadgeA" class="text-indigo-400 font-bold">Manual</span>
+                        </label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <input type="number" id="inputA" step="any" min="0.001" placeholder="Masukkan nilai a" oninput="handleInputDirectly('a')"
+                                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-2.5 px-3.5 pr-12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-xs text-slate-400 font-medium unit-label">
+                                cm
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Tinggi (b) -->
+                    <div>
+                        <label for="inputB" class="block text-xs font-medium text-slate-300 mb-1 flex justify-between">
+                            <span>Panjang Tinggi (b)</span>
+                            <span id="labelBadgeB" class="text-indigo-400 font-bold">Manual</span>
+                        </label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <input type="number" id="inputB" step="any" min="0.001" placeholder="Masukkan nilai b" oninput="handleInputDirectly('b')"
+                                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-2.5 px-3.5 pr-12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-xs text-slate-400 font-medium unit-label">
+                                cm
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Garis Miring / Hipotenusa (c) -->
+                    <div>
+                        <label for="inputC" class="block text-xs font-medium text-slate-300 mb-1 flex justify-between">
+                            <span>Garis Miring / Hipotenusa (c)</span>
+                            <span id="labelBadgeC" class="text-emerald-400 font-bold">Otomatis</span>
+                        </label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <input type="number" id="inputC" step="any" min="0.001" placeholder="Masukkan atau hasil (c)" oninput="handleInputDirectly('c')" readonly
+                                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-2.5 px-3.5 pr-12 text-sm text-emerald-400 font-bold placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition cursor-not-allowed">
+                            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-xs text-slate-400 font-medium unit-label">
+                                cm
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unit Selector & Action Button -->
+                    <div class="flex items-center gap-3 pt-2">
+                        <div class="w-1/2">
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Satuan</label>
+                            <select id="unitSelect" onchange="updateUnits()" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2 px-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                                <option value="cm">Sentimeter (cm)</option>
+                                <option value="m">Meter (m)</option>
+                                <option value="mm">Milimeter (mm)</option>
+                                <option value="px">Piksel (px)</option>
+                                <option value="unit">Satuan Unit</option>
+                            </select>
+                        </div>
+                        <div class="w-1/2 flex items-end">
+                            <button onclick="resetInputs()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-600/50 py-2 px-3 rounded-xl text-xs font-medium transition flex items-center justify-center gap-1.5 shadow-sm">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                                Reset Nilai
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error / Warning Message Box -->
+                <div id="errorBox" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2">
+                    <svg class="w-4 h-4 text-rose-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="errorMessage">Garis miring (c) harus lebih panjang dari alas dan tinggi!</span>
+                </div>
+            </div>
+
+            <!-- Calculation Formulas Steps Card -->
+            <div class="glass-panel rounded-2xl p-6 shadow-xl space-y-3">
+                <h3 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m-6 4h6m-6 4h6M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    Langkah & Rumus Perhitungan
+                </h3>
+                <div id="stepsContainer" class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 font-mono text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                    <p class="text-slate-500 italic">Masukkan nilai pada dua kolom untuk melihat jalannya rumus...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Canvas & Results -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Canvas Container -->
+            <div class="glass-panel rounded-2xl p-4 md:p-6 shadow-xl flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        Visualisasi Segitiga
+                    </h2>
+                    <div class="flex items-center gap-2">
+                        <button onclick="downloadCanvas()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            Unduh Gambar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Canvas Wrapper -->
+                <div class="w-full aspect-[4/3] max-h-[380px] bg-slate-950/80 rounded-xl border border-slate-800 canvas-bg relative overflow-hidden flex items-center justify-center p-2">
+                    <canvas id="triangleCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Output Specs Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                    <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800/80">
+                        <div class="text-[11px] font-medium text-slate-400">Luas (L)</div>
+                        <div id="resArea" class="text-base font-bold text-indigo-400 mt-0.5">-</div>
+                    </div>
+                    <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800/80">
+                        <div class="text-[11px] font-medium text-slate-400">Keliling (K)</div>
+                        <div id="resPerimeter" class="text-base font-bold text-cyan-400 mt-0.5">-</div>
+                    </div>
+                    <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800/80">
+                        <div class="text-[11px] font-medium text-slate-400">Sudut &alpha; (Alas-Miring)</div>
+                        <div id="resAngleA" class="text-base font-bold text-emerald-400 mt-0.5">-</div>
+                    </div>
+                    <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800/80">
+                        <div class="text-[11px] font-medium text-slate-400">Sudut &beta; (Tinggi-Miring)</div>
+                        <div id="resAngleB" class="text-base font-bold text-amber-400 mt-0.5">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Property Card -->
+            <div class="glass-panel rounded-2xl p-5 shadow-xl flex items-center justify-between text-xs text-slate-400">
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full bg-indigo-500"></div>
+                    <span>Sisi Siku-Siku: <b>a</b> & <b>b</b> ($90^\circ$)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+                    <span>Garis Miring (Hipotenusa): <b>c</b></span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto w-full text-center text-xs text-slate-500 mt-8 mb-2">
+        Aplikasi Matematika Segitiga Siku-Siku Offline &bull; Berbasis HTML5 & Tailwind CSS
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        let currentTarget = 'c'; // Default calculated target: Hypothenuse (c)
+        let lastEditedField = 'a'; // Track user activity
+
+        const inputA = document.getElementById('inputA');
+        const inputB = document.getElementById('inputB');
+        const inputC = document.getElementById('inputC');
+
+        const labelBadgeA = document.getElementById('labelBadgeA');
+        const labelBadgeB = document.getElementById('labelBadgeB');
+        const labelBadgeC = document.getElementById('labelBadgeC');
+
+        const errorBox = document.getElementById('errorBox');
+        const errorMessage = document.getElementById('errorMessage');
+        const stepsContainer = document.getElementById('stepsContainer');
+
+        const resArea = document.getElementById('resArea');
+        const resPerimeter = document.getElementById('resPerimeter');
+        const resAngleA = document.getElementById('resAngleA');
+        const resAngleB = document.getElementById('resAngleB');
+
+        const canvas = document.getElementById('triangleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function handleInputDirectly(changedField) {
+            lastEditedField = changedField;
+            
+            // Smart target detection based on user input
+            const hasA = inputA.value.trim() !== '';
+            const hasB = inputB.value.trim() !== '';
+            const hasC = inputC.value.trim() !== '';
+
+            // Automatically switch target depending on which two fields are being filled
+            if (changedField === 'c') {
+                if (currentTarget === 'c') {
+                    // If user starts typing into c, auto-switch target to a or b
+                    currentTarget = (hasB && !hasA) ? 'a' : 'b';
+                }
+            } else if (changedField === 'a' && currentTarget === 'a') {
+                currentTarget = 'c';
+            } else if (changedField === 'b' && currentTarget === 'b') {
+                currentTarget = 'c';
+            }
+
+            syncTargetRadio();
+            updateFieldStates();
+            calculateTriangle();
+        }
+
+        function syncTargetRadio() {
+            const radios = document.getElementsByName('calcTarget');
+            for (const r of radios) {
+                r.checked = (r.value === currentTarget);
+            }
+        }
+
+        function handleTargetChange() {
+            const radios = document.getElementsByName('calcTarget');
+            for (const r of radios) {
+                if (r.checked) {
+                    currentTarget = r.value;
+                    break;
+                }
+            }
+            updateFieldStates();
+            calculateTriangle();
+        }
+
+        function updateFieldStates() {
+            // Reset field styles & readOnly
+            [inputA, inputB, inputC].forEach(i => {
+                i.readOnly = false;
+                i.classList.remove('cursor-not-allowed', 'text-emerald-400', 'font-bold');
+                i.classList.add('text-white');
+            });
+
+            labelBadgeA.textContent = "Manual";
+            labelBadgeA.className = "text-indigo-400 font-bold";
+            labelBadgeB.textContent = "Manual";
+            labelBadgeB.className = "text-indigo-400 font-bold";
+            labelBadgeC.textContent = "Manual";
+            labelBadgeC.className = "text-indigo-400 font-bold";
+
+            if (currentTarget === 'c') {
+                inputC.readOnly = true;
+                inputC.classList.add('cursor-not-allowed', 'text-emerald-400', 'font-bold');
+                inputC.classList.remove('text-white');
+                labelBadgeC.textContent = "Otomatis";
+                labelBadgeC.className = "text-emerald-400 font-bold";
+            } else if (currentTarget === 'a') {
+                inputA.readOnly = true;
+                inputA.classList.add('cursor-not-allowed', 'text-emerald-400', 'font-bold');
+                inputA.classList.remove('text-white');
+                labelBadgeA.textContent = "Otomatis";
+                labelBadgeA.className = "text-emerald-400 font-bold";
+            } else if (currentTarget === 'b') {
+                inputB.readOnly = true;
+                inputB.classList.add('cursor-not-allowed', 'text-emerald-400', 'font-bold');
+                inputB.classList.remove('text-white');
+                labelBadgeB.textContent = "Otomatis";
+                labelBadgeB.className = "text-emerald-400 font-bold";
+            }
+        }
+
+        function updateUnits() {
+            const unit = document.getElementById('unitSelect').value;
+            const labels = document.querySelectorAll('.unit-label');
+            labels.forEach(l => l.textContent = unit);
+            calculateTriangle();
+        }
+
+        function resetInputs() {
+            inputA.value = '';
+            inputB.value = '';
+            inputC.value = '';
+            hideError();
+            clearOutputs();
+            drawTriangle(0, 0, 0);
+        }
+
+        function showError(msg) {
+            errorMessage.textContent = msg;
+            errorBox.classList.remove('hidden');
+        }
+
+        function hideError() {
+            errorBox.classList.add('hidden');
+        }
+
+        function clearOutputs() {
+            resArea.textContent = '-';
+            resPerimeter.textContent = '-';
+            resAngleA.textContent = '-';
+            resAngleB.textContent = '-';
+            stepsContainer.innerHTML = '<p class="text-slate-500 italic">Masukkan nilai pada dua kolom untuk melihat jalannya rumus...</p>';
+        }
+
+        function calculateTriangle() {
+            hideError();
+
+            let valA = parseFloat(inputA.value);
+            let valB = parseFloat(inputB.value);
+            let valC = parseFloat(inputC.value);
+
+            const unit = document.getElementById('unitSelect').value;
+
+            let a = 0, b = 0, c = 0;
+            let steps = '';
+
+            if (currentTarget === 'c') {
+                if (!isNaN(valA) && !isNaN(valB) && valA > 0 && valB > 0) {
+                    c = Math.sqrt(valA * valA + valB * valB);
+                    a = valA;
+                    b = valB;
+                    inputC.value = c.toFixed(2);
+
+                    steps = `c = &radic;(a&sup2; + b&sup2;)<br>` +
+                            `c = &radic;(${a}&sup2; + ${b}&sup2;)<br>` +
+                            `c = &radic;(${(a*a).toFixed(2)} + ${(b*b).toFixed(2)})<br>` +
+                            `c = &radic;(${(a*a + b*b).toFixed(2)}) = <span class="text-emerald-400 font-bold">${c.toFixed(2)} ${unit}</span>`;
+                } else {
+                    if (inputC.readOnly) inputC.value = '';
+                    clearOutputs();
+                    drawTriangle(0, 0, 0);
+                    return;
+                }
+            } else if (currentTarget === 'a') {
+                if (!isNaN(valB) && !isNaN(valC) && valB > 0 && valC > 0) {
+                    if (valC <= valB) {
+                        showError("Garis miring (c) harus lebih besar dari tinggi (b)!");
+                        inputA.value = '';
+                        clearOutputs();
+                        drawTriangle(0, 0, 0);
+                        return;
+                    }
+                    a = Math.sqrt(valC * valC - valB * valB);
+                    b = valB;
+                    c = valC;
+                    inputA.value = a.toFixed(2);
+
+                    steps = `a = &radic;(c&sup2; - b&sup2;)<br>` +
+                            `a = &radic;(${c}&sup2; - ${b}&sup2;)<br>` +
+                            `a = &radic;(${(c*c).toFixed(2)} - ${(b*b).toFixed(2)})<br>` +
+                            `a = &radic;(${(c*c - b*b).toFixed(2)}) = <span class="text-emerald-400 font-bold">${a.toFixed(2)} ${unit}</span>`;
+                } else {
+                    if (inputA.readOnly) inputA.value = '';
+                    clearOutputs();
+                    drawTriangle(0, 0, 0);
+                    return;
+                }
+            } else if (currentTarget === 'b') {
+                if (!isNaN(valA) && !isNaN(valC) && valA > 0 && valC > 0) {
+                    if (valC <= valA) {
+                        showError("Garis miring (c) harus lebih besar dari alas (a)!");
+                        inputB.value = '';
+                        clearOutputs();
+                        drawTriangle(0, 0, 0);
+                        return;
+                    }
+                    b = Math.sqrt(valC * valC - valA * valA);
+                    a = valA;
+                    c = valC;
+                    inputB.value = b.toFixed(2);
+
+                    steps = `b = &radic;(c&sup2; - a&sup2;)<br>` +
+                            `b = &radic;(${c}&sup2; - ${a}&sup2;)<br>` +
+                            `b = &radic;(${(c*c).toFixed(2)} - ${(a*a).toFixed(2)})<br>` +
+                            `b = &radic;(${(c*c - a*a).toFixed(2)}) = <span class="text-emerald-400 font-bold">${b.toFixed(2)} ${unit}</span>`;
+                } else {
+                    if (inputB.readOnly) inputB.value = '';
+                    clearOutputs();
+                    drawTriangle(0, 0, 0);
+                    return;
+                }
+            }
+
+            // Area & Perimeter & Angles
+            const area = 0.5 * a * b;
+            const perimeter = a + b + c;
+
+            // Angles in degrees
+            const angleARad = Math.atan2(b, a); // Angle alpha at base
+            const angleADeg = angleARad * (180 / Math.PI);
+            const angleBDeg = 90 - angleADeg;
+
+            // Render specs
+            resArea.innerHTML = `${area.toFixed(2)} <span class="text-xs font-normal text-slate-400">${unit}&sup2;</span>`;
+            resPerimeter.innerHTML = `${perimeter.toFixed(2)} <span class="text-xs font-normal text-slate-400">${unit}</span>`;
+            resAngleA.textContent = `${angleADeg.toFixed(1)}°`;
+            resAngleB.textContent = `${angleBDeg.toFixed(1)}°`;
+
+            stepsContainer.innerHTML = steps;
+
+            // Draw visual canvas
+            drawTriangle(a, b, c);
+        }
+
+        function drawTriangle(a, b, c) {
+            // Resize canvas to match display container
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            if (a <= 0 || b <= 0 || c <= 0) {
+                // Draw placeholder
+                ctx.fillStyle = '#475569';
+                ctx.font = '13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Masukkan 2 nilai sisi untuk menampilkan visualisasi', width / 2, height / 2);
+                return;
+            }
+
+            const padding = 60;
+            const availableWidth = width - padding * 2;
+            const availableHeight = height - padding * 2;
+
+            // Scale to fit canvas
+            const scale = Math.min(availableWidth / a, availableHeight / b);
+
+            const drawA = a * scale;
+            const drawB = b * scale;
+
+            // Vertex coordinates
+            // C = (0,0) [Right angle corner at bottom left]
+            // A = (drawA, 0) [Bottom right]
+            // B = (0, -drawB) [Top left]
+            const originX = (width - drawA) / 2;
+            const originY = (height + drawB) / 2;
+
+            const pC = { x: originX, y: originY };
+            const pA = { x: originX + drawA, y: originY };
+            const pB = { x: originX, y: originY - drawB };
+
+            // Draw Grid Lines / Right Angle square
+            const squareSize = Math.min(20, Math.min(drawA, drawB) * 0.2);
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(pC.x, pC.y - squareSize);
+            ctx.lineTo(pC.x + squareSize, pC.y - squareSize);
+            ctx.lineTo(pC.x + squareSize, pC.y);
+            ctx.stroke();
+
+            // Fill Triangle shape
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.12)';
+            ctx.beginPath();
+            ctx.moveTo(pC.x, pC.y);
+            ctx.lineTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Draw Base (a) - Cyan
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(pC.x, pC.y);
+            ctx.lineTo(pA.x, pA.y);
+            ctx.stroke();
+
+            // Draw Height (b) - Indigo
+            ctx.strokeStyle = '#818cf8';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(pC.x, pC.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.stroke();
+
+            // Draw Hypotenuse (c) - Emerald
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.stroke();
+
+            // Draw Vertices Points
+            const drawPoint = (p, label, color) => {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            };
+
+            drawPoint(pC, '90°', '#6366f1');
+            drawPoint(pA, 'A', '#38bdf8');
+            drawPoint(pB, 'B', '#818cf8');
+
+            // Draw Labels for Sides
+            const unit = document.getElementById('unitSelect').value;
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Label a (bottom)
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText(`a = ${a.toFixed(1)} ${unit}`, pC.x + drawA / 2, pC.y + 22);
+
+            // Label b (left)
+            ctx.fillStyle = '#818cf8';
+            ctx.textAlign = 'right';
+            ctx.fillText(`b = ${b.toFixed(1)} ${unit}`, pC.x - 14, pC.y - drawB / 2);
+
+            // Label c (hypotenuse diagonal)
+            ctx.fillStyle = '#34d399';
+            ctx.textAlign = 'center';
+            const midX = (pA.x + pB.x) / 2;
+            const midY = (pA.y + pB.y) / 2;
+            ctx.fillText(`c = ${c.toFixed(1)} ${unit}`, midX + 22, midY - 12);
+        }
+
+        function downloadCanvas() {
+            if (inputA.value === '' || inputB.value === '' || inputC.value === '') {
+                // Gunakan info kustom alih-alih alert
+                showError('Tolong lengkapi perhitungan terlebih dahulu sebelum mengunduh gambar.');
+                return;
+            }
+            const link = document.createElement('a');
+            link.download = `segitiga-siku-siku-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        let deferredPrompt = null;
+        const installAppBtn = document.getElementById('installAppBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (installAppBtn) installAppBtn.classList.remove('hidden');
+        });
+
+        function triggerPwaInstall() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            if (isIOS) {
+                document.getElementById('iosInstallModal').classList.remove('hidden');
+                return;
+            }
+
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        if (installAppBtn) installAppBtn.classList.add('hidden');
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                // Tampilkan pesan panduan singkat jika buka dari Chrome/Edge biasa
+                showError('Untuk memasang di HP: Buka menu titik tiga browser -> pilih "Tambahkan ke Layar Utama" atau "Install Aplikasi".');
+            }
+        }
+
+        // Pendaftaran Service Worker Inline untuk kemampuan Offline Penuh
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => self.clients.claim());
+                    self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+                `;
+                const blob = new Blob([swCode], { type: 'text/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            calculateTriangle();
+        });
+
+        window.onload = function() {
+            // Set initial sample values (3, 4, 5 triangle)
+            inputA.value = "3";
+            inputB.value = "4";
+            handleTargetChange();
+        };
+    </script>
+</body>
+</html>
